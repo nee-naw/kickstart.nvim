@@ -1,0 +1,25 @@
+--  A collection of various small independent plugins/modules
+--  https://github.com/nvim-mini/mini.nvim
+
+-- Install plugin group
+vim.pack.add { 'https://github.com/nvim-mini/mini.nvim' }
+
+-- If a nerd font is available, load the icons module for pretty icons in various plugins.
+if vim.g.have_nerd_font then
+  require('mini.icons').setup()
+  -- Used for backwards compatibility with plugins that require `nvim-web-devicons` (e.g. telescope.nvim)
+  MiniIcons.mock_nvim_web_devicons()
+end
+
+-- Better Around/Inside textobjects
+require('mini.ai').setup {
+  -- NOTE: Avoid conflicts with the built-in incremental selection mappings on Neovim>=0.12 (see `:help treesitter-incremental-selection`)
+  mappings = {
+    around_next = 'aa',
+    inside_next = 'ii',
+  },
+  n_lines = 500,
+}
+
+-- Add/delete/replace surroundings (brackets, quotes, etc.)
+require('mini.surround').setup()
