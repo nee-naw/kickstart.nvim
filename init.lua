@@ -74,8 +74,15 @@ vim.o.confirm = true
 -- Make 'jk' exit Insert Mode
 vim.keymap.set('i', 'jk', '<Esc>')
 
--- Clear highlights on search when pressing <Esc> in normal mode
-vim.keymap.set('n', '<Esc>', '<cmd>nohlsearch<CR>')
+-- Clear highlights and multicursors when pressing <Esc> in normal mode
+vim.keymap.set('n', '<Esc>', function()
+  local ns = vim.api.nvim_create_namespace 'nvim.multicursor'
+  if #vim.api.nvim_buf_get_extmarks(0, ns, 0, -1, { limit = 1 }) > 0 then
+    vim.api.nvim_buf_clear_namespace(0, ns, 0, -1)
+  else
+    vim.cmd 'nohlsearch'
+  end
+end, { desc = 'Clear multicursors or search highlight' })
 
 -- Diagnostic keymaps
 vim.keymap.set('n', '<leader>q', vim.diagnostic.setloclist, { desc = 'Open diagnostic [Q]uickfix list' })
@@ -126,8 +133,8 @@ vim.api.nvim_create_autocmd('VimEnter', {
   desc = 'Set Lualine background transparent',
   group = vim.api.nvim_create_augroup('lualine-background-none', { clear = true }),
   callback = function()
-    vim.cmd 'hi StatusLine guibg=#030010 ctermbg=NONE'
-    vim.cmd 'hi StatusLineNC guibg=#030010 ctermbg=NONE'
+    vim.cmd 'hi StatusLine guibg=NONE ctermbg=NONE'
+    vim.cmd 'hi StatusLineNC guibg=NONE ctermbg=NONE'
   end,
 })
 
@@ -136,10 +143,10 @@ vim.api.nvim_create_autocmd('VimEnter', {
   desc = 'Set Neovim background transparent',
   group = vim.api.nvim_create_augroup('nvim-background-none', { clear = true }),
   callback = function()
-    vim.cmd 'hi Normal guibg=#030010 ctermbg=NONE'
-    vim.cmd 'hi NonText guibg=#030010 ctermbg=NONE'
-    vim.cmd 'hi NormalFloat guibg=#030010 ctermbg=NONE'
-    vim.cmd 'hi FloatBorder guibg=#030010 ctermbg=NONE'
+    vim.cmd 'hi Normal guibg=NONE ctermbg=NONE'
+    vim.cmd 'hi NonText guibg=NONE ctermbg=NONE'
+    vim.cmd 'hi NormalFloat guibg=NONE ctermbg=NONE'
+    vim.cmd 'hi FloatBorder guibg=NONE ctermbg=NONE'
   end,
 })
 
@@ -479,16 +486,6 @@ require('lazy').setup({
         rust_analyzer = {},
         ts_ls = {},
 
-        lua_ls = {
-          settings = {
-            Lua = {
-              completion = {
-                callSnippet = 'Replace',
-              },
-            },
-          },
-        },
-
         marksman = {},
 
         cssls = {
@@ -709,6 +706,7 @@ require('lazy').setup({
   require 'kickstart.plugins.zk-nvim',
   require 'kickstart.plugins.live-server',
   require 'kickstart.plugins.nvim-ts-autotag',
+  require 'kickstart.plugins.vimteacher',
 }, {
   ui = {
     -- If you are using a Nerd Font: set icons to an empty table which will use the
